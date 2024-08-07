@@ -25,8 +25,12 @@
 #include <wayland/display.h>
 #include <QObject>
 
-namespace KWaylandServer
-{
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
+using namespace KWaylandServer;
+#else
+using namespace KWin;
+#endif
+
 class SharedTextureManagerPrivate;
 
 class SharedTextureManager : public QObject
@@ -40,4 +44,4 @@ public:
 private:
     QScopedPointer<SharedTextureManagerPrivate> d;
 };
-} // namespace KWaylandServer
+

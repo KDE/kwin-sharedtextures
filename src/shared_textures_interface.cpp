@@ -31,8 +31,6 @@
 #include "shared_textures_interface.h"
 #include "kwinsharedtextures_logging.h"
 
-namespace KWaylandServer
-{
 class PublishedTexturePrivate;
 class RequestedTexturePrivate;
 
@@ -268,5 +266,3 @@ void RequestedTexturePrivate::zmbition_requested_texture_v1_destroy(Resource *re
     qCDebug(KWIN_SHAREDTEXTURES).nospace() << "Destroy requested texture [:" << resource->handle << "]";
     manager->destroyRequestedTexture(this);
 }
-
-} // namespace KWaylandServer

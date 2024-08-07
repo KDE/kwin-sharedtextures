@@ -14,7 +14,7 @@ namespace KWin
 
 SharedTextures::SharedTextures()
 {
-    new KWaylandServer::SharedTextureManager(effects->waylandDisplay(), this);
+    new SharedTextureManager(effects->waylandDisplay(), this);
 }
 
 } // namespace KWin
