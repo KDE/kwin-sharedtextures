@@ -49,7 +49,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(KF${QT_MAJOR_VERSION} ${KF5_MIN_VERSION} REQUIRED COMPONENTS
     CoreAddons
     Config
-    Solid
     WindowSystem
 )
 find_package(epoxy 1.3 REQUIRED)
