@@ -101,7 +101,7 @@ void SharedTextureManagerPrivate::destroyPublishedTexture(PublishedTexturePrivat
         if (req->resource())
             req->send_unpublished();
     }
-    idMap.remove(idMap.key(pubtex));
+    idMap.remove(pubtex->id);
     delete pubtex;
 }
 
