@@ -27,6 +27,8 @@
 #if defined(Q_OS_LINUX)
 #include <fcntl.h>
 #endif
+#include <wayland_server.h>
+#include <wayland/display.h>
 #include "qwayland-server-mbition-shared-textures-unstable-v1.h"
 #include "shared_textures_interface.h"
 #include "kwinsharedtextures_logging.h"
@@ -34,10 +36,12 @@
 class PublishedTexturePrivate;
 class RequestedTexturePrivate;
 
+using namespace KWin;
+
 class SharedTextureManagerPrivate : public QtWaylandServer::zmbition_shared_textures_manager_v1
 {
 public:
-    SharedTextureManagerPrivate(SharedTextureManager *q, Display *display);
+    SharedTextureManagerPrivate(SharedTextureManager *q);
 
     void destroyPublishedTexture(PublishedTexturePrivate *pubtex);
     void destroyRequestedTexture(RequestedTexturePrivate *reqtex);
@@ -89,8 +93,8 @@ protected:
 };
 
 // texture manager ----------------------------------------------------------------------------------------------------
-SharedTextureManagerPrivate::SharedTextureManagerPrivate(SharedTextureManager *q, Display *display)
-    : QtWaylandServer::zmbition_shared_textures_manager_v1(*display, 1)
+SharedTextureManagerPrivate::SharedTextureManagerPrivate(SharedTextureManager *q)
+    : QtWaylandServer::zmbition_shared_textures_manager_v1(*waylandServer()->display(), 1)
     , q(q)
 {
 }
@@ -217,9 +221,9 @@ void SharedTextureManagerPrivate::zmbition_shared_textures_manager_v1_request(Re
     }
 }
 
-SharedTextureManager::SharedTextureManager(Display *display, QObject *parent)
-    : QObject(parent)
-    , d(new SharedTextureManagerPrivate(this, display))
+SharedTextureManager::SharedTextureManager()
+    : KWin::Plugin()
+    , d(new SharedTextureManagerPrivate(this))
 {
     //qCritical() << "SharedTextureManager constructor";
 }
