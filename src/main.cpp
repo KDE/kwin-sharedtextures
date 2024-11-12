@@ -7,6 +7,7 @@
 #include <plugin.h>
 #include <main.h>
 #include "shared_textures_interface.h"
+#include "shared_textures_interface_v2.h"
 
 using namespace KWin;
 
@@ -29,7 +30,11 @@ std::unique_ptr<KWin::Plugin> KWinSharedTexturesFactory::create() const
         return nullptr;
     case Application::OperationModeXwayland:
     case Application::OperationModeWaylandOnly:
-        return std::make_unique<SharedTextureManager>();
+        if (qEnvironmentVariableIntValue("KWIN_SHAREDTEXTURES_V2")) {
+            return std::make_unique<SharedTextureManagerV2>();
+        } else {
+            return std::make_unique<SharedTextureManager>();
+        }
     default:
         return nullptr;
     }
