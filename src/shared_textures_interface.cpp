@@ -147,7 +147,7 @@ void SharedTextureManagerPrivate::zmbition_shared_textures_manager_v1_destroy(Re
     }
 }
 
-void connectRequestToPublisher(RequestedTexturePrivate* req, PublishedTexturePrivate *pub)
+static void connectRequestToPublisher(RequestedTexturePrivate* req, PublishedTexturePrivate *pub)
 {
     pub->requesters.append(req);
     qCDebug(KWIN_SHAREDTEXTURES).nospace() << "  -> send requested texture ready [" << pub->resource()->handle << ":" << req->resource()->handle << "]";
