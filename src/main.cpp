@@ -1,5 +1,5 @@
 /*
-    SPDX-FileCopyrightText: 2023 Aleix Pol Gonzalez <aleix.pol_gonzalez@mercedes-benz.com>
+    SPDX-FileCopyrightText: 2024 Aleix Pol Gonzalez <aleix.pol_gonzalez@mbition.io>
 
     SPDX-License-Identifier: GPL-2.0-or-later
 */
