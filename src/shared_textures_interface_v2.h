@@ -24,17 +24,17 @@
 
 #include <plugin.h>
 
-class SharedTextureManagerPrivate;
+class SharedTextureManagerV2Private;
 
-class SharedTextureManager : public KWin::Plugin
+class SharedTextureManagerV2 : public KWin::Plugin
 {
     Q_OBJECT
 
 public:
-    explicit SharedTextureManager();
-    ~SharedTextureManager() override;
+    explicit SharedTextureManagerV2();
+    ~SharedTextureManagerV2() override;
 
 private:
-    QScopedPointer<SharedTextureManagerPrivate> d;
+    QScopedPointer<SharedTextureManagerV2Private> d;
 };
 
