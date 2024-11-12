@@ -4,15 +4,35 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#include "sharedtextures.h"
+#include <plugin.h>
+#include <main.h>
+#include "shared_textures_interface.h"
 
-namespace KWin
+using namespace KWin;
+
+class KWIN_EXPORT KWinSharedTexturesFactory : public PluginFactory
 {
+    Q_OBJECT
+    Q_PLUGIN_METADATA(IID PluginFactory_iid FILE "metadata.json")
+    Q_INTERFACES(KWin::PluginFactory)
 
-KWIN_EFFECT_FACTORY_SUPPORTED(SharedTextures,
-                              "metadata.json",
-                              return SharedTextures::supported();)
+public:
+    explicit KWinSharedTexturesFactory() = default;
 
-} // namespace KWin
+    std::unique_ptr<KWin::Plugin> create() const override;
+};
+
+std::unique_ptr<KWin::Plugin> KWinSharedTexturesFactory::create() const
+{
+    switch (kwinApp()->operationMode()) {
+    case Application::OperationModeX11:
+        return nullptr;
+    case Application::OperationModeXwayland:
+    case Application::OperationModeWaylandOnly:
+        return std::make_unique<SharedTextureManager>();
+    default:
+        return nullptr;
+    }
+}
 
 #include "main.moc"

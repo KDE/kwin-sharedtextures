@@ -1,7 +1,6 @@
-add_library(kwin_sharedtextures)
+kcoreaddons_add_plugin(kwin_sharedtextures INSTALL_NAMESPACE "kwin/plugins")
 target_sources(kwin_sharedtextures PRIVATE
     main.cpp
-    sharedtextures.cpp
     shared_textures_interface.cpp
 )
 ecm_add_qtwayland_server_protocol(kwin_sharedtextures
@@ -17,10 +16,3 @@ ecm_qt_declare_logging_category(kwin_sharedtextures
 )
 
 target_link_libraries(kwin_sharedtextures KWin::kwin)
-install(
-    TARGETS
-        kwin_sharedtextures
-
-    DESTINATION
-        ${KDE_INSTALL_PLUGINDIR}/kwin/effects/plugins/
-)
