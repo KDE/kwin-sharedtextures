@@ -22,23 +22,16 @@
 
 #pragma once
 
-#include <wayland/display.h>
-#include <QObject>
-
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-using namespace KWaylandServer;
-#else
-using namespace KWin;
-#endif
+#include <plugin.h>
 
 class SharedTextureManagerPrivate;
 
-class SharedTextureManager : public QObject
+class SharedTextureManager : public KWin::Plugin
 {
     Q_OBJECT
 
 public:
-    explicit SharedTextureManager(Display *display, QObject *parent = nullptr);
+    explicit SharedTextureManager();
     ~SharedTextureManager() override;
 
 private:
