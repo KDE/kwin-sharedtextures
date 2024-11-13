@@ -31,8 +31,10 @@ std::unique_ptr<KWin::Plugin> KWinSharedTexturesFactory::create() const
     case Application::OperationModeXwayland:
     case Application::OperationModeWaylandOnly:
         if (qEnvironmentVariableIntValue("KWIN_SHAREDTEXTURES_V2")) {
+            qDebug() << "Initialising zmbition_shared_textures_manager_v2";
             return std::make_unique<SharedTextureManagerV2>();
         } else {
+            qDebug() << "Initialising zmbition_shared_textures_manager_v1";
             return std::make_unique<SharedTextureManager>();
         }
     default:
