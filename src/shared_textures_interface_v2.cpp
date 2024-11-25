@@ -33,7 +33,6 @@ public:
     SharedTextureManagerV2 *q;
     QMap<QString, PublishedTexturePrivate *> idMap;
     QMap<QString, QList<RequestedTexturePrivate *>> m_waitlist;
-    QMap<RequestedTexturePrivate, RequestedTexturePrivate *> requests;
 
 protected:
     void zmbition_shared_textures_manager_v2_publish(Resource *resource, uint32_t texture, const QString &id,
