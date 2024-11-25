@@ -26,6 +26,7 @@ class SharedTextureManagerV2Private : public QtWaylandServer::zmbition_shared_te
 {
 public:
     SharedTextureManagerV2Private(SharedTextureManagerV2 *q);
+    ~SharedTextureManagerV2Private();
 
     void destroyPublishedTexture(PublishedTexturePrivate *pubtex);
     void destroyRequestedTexture(RequestedTexturePrivate *reqtex);
@@ -33,7 +34,6 @@ public:
     SharedTextureManagerV2 *q;
     QMap<QString, PublishedTexturePrivate *> idMap;
     QMap<QString, QList<RequestedTexturePrivate *>> m_waitlist;
-    QMap<RequestedTexturePrivate, RequestedTexturePrivate *> requests;
 
 protected:
     void zmbition_shared_textures_manager_v2_publish(Resource *resource, uint32_t texture, const QString &id,
@@ -85,11 +85,28 @@ SharedTextureManagerV2Private::SharedTextureManagerV2Private(SharedTextureManage
 {
 }
 
+SharedTextureManagerV2Private::~SharedTextureManagerV2Private()
+{
+    while (!idMap.isEmpty()) {
+        destroyPublishedTexture(*idMap.begin());
+    }
+    idMap.clear();
+    for (const auto &requests : m_waitlist) {
+        for (auto request : requests) {
+            request->send_error();
+            delete request;
+        }
+    }
+    m_waitlist.clear();
+}
+
 void SharedTextureManagerV2Private::destroyPublishedTexture(PublishedTexturePrivate *pubtex)
 {
     for (const auto req : qAsConst(pubtex->requesters)) {
-        if (req->resource())
+        if (req->resource()) {
             req->send_unpublished();
+            delete req;
+        }
     }
     idMap.remove(pubtex->id);
     delete pubtex;
