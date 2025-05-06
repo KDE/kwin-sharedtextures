@@ -17,8 +17,8 @@
 #include "shared_textures_interface_v2.h"
 #include "kwinsharedtextures_logging.h"
 
-class PublishedTexturePrivate;
-class RequestedTexturePrivate;
+class PublishedTextureV2Private;
+class RequestedTextureV2Private;
 
 using namespace KWin;
 
@@ -28,12 +28,12 @@ public:
     SharedTextureManagerV2Private(SharedTextureManagerV2 *q);
     ~SharedTextureManagerV2Private();
 
-    void destroyPublishedTexture(PublishedTexturePrivate *pubtex);
-    void destroyRequestedTexture(RequestedTexturePrivate *reqtex);
+    void destroyPublishedTexture(PublishedTextureV2Private *pubtex);
+    void destroyRequestedTexture(RequestedTextureV2Private *reqtex);
 
     SharedTextureManagerV2 *q;
-    QMap<QString, PublishedTexturePrivate *> idMap;
-    QMap<QString, QList<RequestedTexturePrivate *>> m_waitlist;
+    QMap<QString, PublishedTextureV2Private *> idMap;
+    QMap<QString, QList<RequestedTextureV2Private *>> m_waitlist;
 
 protected:
     void zmbition_shared_textures_manager_v2_publish(Resource *resource, uint32_t texture, const QString &id,
@@ -43,10 +43,10 @@ protected:
     void zmbition_shared_textures_manager_v2_destroy(Resource *resource) override;
 };
 
-class PublishedTexturePrivate : public QtWaylandServer::zmbition_published_texture_v2
+class PublishedTextureV2Private : public QtWaylandServer::zmbition_published_texture_v2
 {
 public:
-    PublishedTexturePrivate(SharedTextureManagerV2Private *man, wl_resource *resource);
+    PublishedTextureV2Private(SharedTextureManagerV2Private *man, wl_resource *resource);
 
     QString id;
     int32_t fd;
@@ -57,7 +57,7 @@ public:
     uint32_t stride;
     uint32_t modifier_hi;
     uint32_t modifier_lo;
-    QList<RequestedTexturePrivate *> requesters;
+    QList<RequestedTextureV2Private *> requesters;
 
     SharedTextureManagerV2Private *manager;
 
@@ -66,10 +66,10 @@ protected:
     void zmbition_published_texture_v2_destroy(Resource *resource) override;
 };
 
-class RequestedTexturePrivate : public QtWaylandServer::zmbition_requested_texture_v2
+class RequestedTextureV2Private : public QtWaylandServer::zmbition_requested_texture_v2
 {
 public:
-    RequestedTexturePrivate(SharedTextureManagerV2Private *man, wl_resource *resource);
+    RequestedTextureV2Private(SharedTextureManagerV2Private *man, wl_resource *resource);
 
     SharedTextureManagerV2Private *manager;
 
@@ -100,7 +100,7 @@ SharedTextureManagerV2Private::~SharedTextureManagerV2Private()
     m_waitlist.clear();
 }
 
-void SharedTextureManagerV2Private::destroyPublishedTexture(PublishedTexturePrivate *pubtex)
+void SharedTextureManagerV2Private::destroyPublishedTexture(PublishedTextureV2Private *pubtex)
 {
     for (const auto req : qAsConst(pubtex->requesters)) {
         if (req->resource()) {
@@ -112,9 +112,9 @@ void SharedTextureManagerV2Private::destroyPublishedTexture(PublishedTexturePriv
     delete pubtex;
 }
 
-void SharedTextureManagerV2Private::destroyRequestedTexture(RequestedTexturePrivate *reqtex)
+void SharedTextureManagerV2Private::destroyRequestedTexture(RequestedTextureV2Private *reqtex)
 {
-    QMap<QString, PublishedTexturePrivate *>::const_iterator i = idMap.constBegin();
+    QMap<QString, PublishedTextureV2Private *>::const_iterator i = idMap.constBegin();
     while (i != idMap.constEnd()) {
         i.value()->requesters.removeOne(reqtex);
         ++i;
@@ -141,7 +141,7 @@ void SharedTextureManagerV2Private::zmbition_shared_textures_manager_v2_destroy(
     }
     m_waitlist.clear();
 
-    QMap<QString, PublishedTexturePrivate *>::const_iterator i = idMap.constBegin();
+    QMap<QString, PublishedTextureV2Private *>::const_iterator i = idMap.constBegin();
     while (i != idMap.constEnd()) {
         for (const auto req : qAsConst(i.value()->requesters))
             delete req;
@@ -150,7 +150,7 @@ void SharedTextureManagerV2Private::zmbition_shared_textures_manager_v2_destroy(
     }
 }
 
-static void connectRequestToPublisher(RequestedTexturePrivate* req, PublishedTexturePrivate *pub)
+static void connectRequestToPublisher(RequestedTextureV2Private* req, PublishedTextureV2Private *pub)
 {
     pub->requesters.append(req);
     qCDebug(KWIN_SHAREDTEXTURES).nospace() << "  -> send requested texture ready [" << pub->resource()->handle << ":" << req->resource()->handle << "]";
@@ -173,7 +173,7 @@ void SharedTextureManagerV2Private::zmbition_shared_textures_manager_v2_publish(
         return;
     }
 
-    PublishedTexturePrivate *pub = new PublishedTexturePrivate(this, handle);
+    PublishedTextureV2Private *pub = new PublishedTextureV2Private(this, handle);
     pub->id = id;
     pub->fd = fd;
     pub->width = width;
@@ -217,9 +217,9 @@ void SharedTextureManagerV2Private::zmbition_shared_textures_manager_v2_request(
         wl_client_post_no_memory(resource->client());
         return;
     }
-    auto req = new RequestedTexturePrivate(this, handle);
+    auto req = new RequestedTextureV2Private(this, handle);
 
-    PublishedTexturePrivate *pub = idMap.value(id);
+    PublishedTextureV2Private *pub = idMap.value(id);
     if (pub) {
         connectRequestToPublisher(req, pub);
     } else {
@@ -241,39 +241,39 @@ SharedTextureManagerV2::~SharedTextureManagerV2()
 }
 
 // published texture --------------------------------------------------------------------------------------------------
-PublishedTexturePrivate::PublishedTexturePrivate(SharedTextureManagerV2Private *man, wl_resource *resource)
+PublishedTextureV2Private::PublishedTextureV2Private(SharedTextureManagerV2Private *man, wl_resource *resource)
     : QtWaylandServer::zmbition_published_texture_v2(resource)
     , manager(man)
 {
 }
 
-void PublishedTexturePrivate::zmbition_published_texture_v2_destroy_resource(Resource *resource)
+void PublishedTextureV2Private::zmbition_published_texture_v2_destroy_resource(Resource *resource)
 {
     // called when client terminates
     qCDebug(KWIN_SHAREDTEXTURES).nospace() << "Destroy published texture resource: " << id << " [" << resource->handle << ":]";
     manager->destroyPublishedTexture(this);
 }
 
-void PublishedTexturePrivate::zmbition_published_texture_v2_destroy(Resource *resource)
+void PublishedTextureV2Private::zmbition_published_texture_v2_destroy(Resource *resource)
 {
     qCDebug(KWIN_SHAREDTEXTURES).nospace() << "Destroy published texture: " << id << " [" << resource->handle << ":]";
     manager->destroyPublishedTexture(this);
 }
 
 // requested texture --------------------------------------------------------------------------------------------------
-RequestedTexturePrivate::RequestedTexturePrivate(SharedTextureManagerV2Private *man, wl_resource *resource)
+RequestedTextureV2Private::RequestedTextureV2Private(SharedTextureManagerV2Private *man, wl_resource *resource)
     : QtWaylandServer::zmbition_requested_texture_v2(resource)
     , manager(man)
 {
 }
 
-void RequestedTexturePrivate::zmbition_requested_texture_v2_destroy_resource(Resource *resource)
+void RequestedTextureV2Private::zmbition_requested_texture_v2_destroy_resource(Resource *resource)
 {
     qCDebug(KWIN_SHAREDTEXTURES).nospace() << "Destroy requested texture resource [:" << resource->handle << "]";
     manager->destroyRequestedTexture(this);
 }
 
-void RequestedTexturePrivate::zmbition_requested_texture_v2_destroy(Resource *resource)
+void RequestedTextureV2Private::zmbition_requested_texture_v2_destroy(Resource *resource)
 {
     qCDebug(KWIN_SHAREDTEXTURES).nospace() << "Destroy requested texture [:" << resource->handle << "]";
     manager->destroyRequestedTexture(this);
