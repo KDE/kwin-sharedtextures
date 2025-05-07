@@ -88,7 +88,6 @@ SharedTextureManagerPrivate::~SharedTextureManagerPrivate()
     while (!idMap.isEmpty()) {
         destroyPublishedTexture(*idMap.begin());
     }
-    idMap.clear();
     for (const auto &requests : m_waitlist) {
         for (auto request : requests) {
             request->send_error();
@@ -103,9 +102,10 @@ void SharedTextureManagerPrivate::destroyPublishedTexture(PublishedTexturePrivat
     for (const auto req : qAsConst(pubtex->requesters)) {
         if (req->resource()) {
             req->send_unpublished();
-            delete req;
         }
+        destroyRequestedTexture(req);
     }
+    Q_ASSERT(pubtex->requesters.isEmpty());
     idMap.remove(pubtex->id);
 }
 
