@@ -57,7 +57,7 @@ public:
     uint32_t stride;
     QList<RequestedTexturePrivate *> requesters;
 
-    SharedTextureManagerPrivate *manager;
+    SharedTextureManagerPrivate *const manager;
 
 protected:
     void zmbition_published_texture_v1_destroy_resource(Resource *resource) override;
@@ -69,7 +69,7 @@ class RequestedTexturePrivate : public QtWaylandServer::zmbition_requested_textu
 public:
     RequestedTexturePrivate(SharedTextureManagerPrivate *man, wl_resource *resource);
 
-    SharedTextureManagerPrivate *manager;
+    SharedTextureManagerPrivate *const manager;
 
 protected:
     void zmbition_requested_texture_v1_destroy_resource(Resource *resource) override;
@@ -107,7 +107,6 @@ void SharedTextureManagerPrivate::destroyPublishedTexture(PublishedTexturePrivat
         }
     }
     idMap.remove(pubtex->id);
-    delete pubtex;
 }
 
 void SharedTextureManagerPrivate::destroyRequestedTexture(RequestedTexturePrivate *reqtex)
@@ -125,7 +124,6 @@ void SharedTextureManagerPrivate::destroyRequestedTexture(RequestedTexturePrivat
             ++it;
         }
     }
-    delete reqtex;
 }
 
 void SharedTextureManagerPrivate::zmbition_shared_textures_manager_v1_destroy(Resource *resource)
@@ -244,7 +242,7 @@ void PublishedTexturePrivate::zmbition_published_texture_v1_destroy_resource(Res
 {
     // called when client terminates
     qCDebug(KWIN_SHAREDTEXTURES).nospace() << "Destroy published texture resource: " << id << " [" << resource->handle << ":]";
-    manager->destroyPublishedTexture(this);
+    delete this;
 }
 
 void PublishedTexturePrivate::zmbition_published_texture_v1_destroy(Resource *resource)
@@ -263,7 +261,7 @@ RequestedTexturePrivate::RequestedTexturePrivate(SharedTextureManagerPrivate *ma
 void RequestedTexturePrivate::zmbition_requested_texture_v1_destroy_resource(Resource *resource)
 {
     qCDebug(KWIN_SHAREDTEXTURES).nospace() << "Destroy requested texture resource [:" << resource->handle << "]";
-    manager->destroyRequestedTexture(this);
+    delete this;
 }
 
 void RequestedTexturePrivate::zmbition_requested_texture_v1_destroy(Resource *resource)
