@@ -129,20 +129,22 @@ void SharedTextureManagerPrivate::destroyRequestedTexture(RequestedTexturePrivat
 void SharedTextureManagerPrivate::zmbition_shared_textures_manager_v1_destroy(Resource *resource)
 {
     qCDebug(KWIN_SHAREDTEXTURES) << "Shared texture manager destroy";
-    Q_UNUSED(resource)
     for (auto reqs : std::as_const(m_waitlist)) {
-        for (auto req : std::as_const(reqs)) {
-            req->send_error();
+        for (auto it = reqs.begin(); it != reqs.end(); ) {
+            if ((*it)->resource()->client() == resource->client()) {
+                (*it)->send_error();
+                it = reqs.erase(it);
+            } else {
+                ++it;
+            }
         }
     }
-    m_waitlist.clear();
 
-    QMap<QString, PublishedTexturePrivate *>::const_iterator i = idMap.constBegin();
-    while (i != idMap.constEnd()) {
-        for (const auto req : qAsConst(i.value()->requesters))
-            delete req;
-        delete i.value();
-        ++i;
+    const auto pubs = idMap.values();
+    for (auto pub : pubs) {
+        if (pub->resource()->client() == resource->client()) {
+            destroyPublishedTexture(pub);
+        }
     }
 }
 
