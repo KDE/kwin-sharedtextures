@@ -99,7 +99,8 @@ SharedTextureManagerPrivate::~SharedTextureManagerPrivate()
 
 void SharedTextureManagerPrivate::destroyPublishedTexture(PublishedTexturePrivate *pubtex)
 {
-    for (const auto req : qAsConst(pubtex->requesters)) {
+    const auto reqs = pubtex->requesters;
+    for (const auto req : reqs) {
         if (req->resource()) {
             req->send_unpublished();
         }
