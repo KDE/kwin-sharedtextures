@@ -58,6 +58,7 @@ public:
     QList<RequestedTexturePrivate *> requesters;
 
     SharedTextureManagerPrivate *const manager;
+    bool destroyed = false;
 
 protected:
     void zmbition_published_texture_v1_destroy_resource(Resource *resource) override;
@@ -70,6 +71,7 @@ public:
     RequestedTexturePrivate(SharedTextureManagerPrivate *man, wl_resource *resource);
 
     SharedTextureManagerPrivate *const manager;
+    bool destroyed = false;
 
 protected:
     void zmbition_requested_texture_v1_destroy_resource(Resource *resource) override;
@@ -99,6 +101,9 @@ SharedTextureManagerPrivate::~SharedTextureManagerPrivate()
 
 void SharedTextureManagerPrivate::destroyPublishedTexture(PublishedTexturePrivate *pubtex)
 {
+    if (pubtex->destroyed) {
+        return;
+    }
     const auto reqs = pubtex->requesters;
     for (const auto req : reqs) {
         if (req->resource()) {
@@ -108,10 +113,14 @@ void SharedTextureManagerPrivate::destroyPublishedTexture(PublishedTexturePrivat
     }
     Q_ASSERT(pubtex->requesters.isEmpty());
     idMap.remove(pubtex->id);
+    pubtex->destroyed = true;
 }
 
 void SharedTextureManagerPrivate::destroyRequestedTexture(RequestedTexturePrivate *reqtex)
 {
+    if (reqtex->destroyed) {
+        return;
+    }
     QMap<QString, PublishedTexturePrivate *>::const_iterator i = idMap.constBegin();
     while (i != idMap.constEnd()) {
         i.value()->requesters.removeOne(reqtex);
@@ -125,6 +134,7 @@ void SharedTextureManagerPrivate::destroyRequestedTexture(RequestedTexturePrivat
             ++it;
         }
     }
+    reqtex->destroyed = true;
 }
 
 void SharedTextureManagerPrivate::zmbition_shared_textures_manager_v1_destroy(Resource *resource)
@@ -245,13 +255,13 @@ void PublishedTexturePrivate::zmbition_published_texture_v1_destroy_resource(Res
 {
     // called when client terminates
     qCDebug(KWIN_SHAREDTEXTURES).nospace() << "Destroy published texture resource: " << id << " [" << resource->handle << ":]";
+    manager->destroyPublishedTexture(this);
     delete this;
 }
 
 void PublishedTexturePrivate::zmbition_published_texture_v1_destroy(Resource *resource)
 {
     qCDebug(KWIN_SHAREDTEXTURES).nospace() << "Destroy published texture: " << id << " [" << resource->handle << ":]";
-    manager->destroyPublishedTexture(this);
 }
 
 // requested texture --------------------------------------------------------------------------------------------------
@@ -264,11 +274,11 @@ RequestedTexturePrivate::RequestedTexturePrivate(SharedTextureManagerPrivate *ma
 void RequestedTexturePrivate::zmbition_requested_texture_v1_destroy_resource(Resource *resource)
 {
     qCDebug(KWIN_SHAREDTEXTURES).nospace() << "Destroy requested texture resource [:" << resource->handle << "]";
+    manager->destroyRequestedTexture(this);
     delete this;
 }
 
 void RequestedTexturePrivate::zmbition_requested_texture_v1_destroy(Resource *resource)
 {
     qCDebug(KWIN_SHAREDTEXTURES).nospace() << "Destroy requested texture [:" << resource->handle << "]";
-    manager->destroyRequestedTexture(this);
 }
