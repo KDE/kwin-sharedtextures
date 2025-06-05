@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2025 Aleix Pol Gonzalez <aleix.pol_gonzalez@mercedes-benz.com>
+# SPDX-License-Identifier: BSD-3-Clause
+
 kcoreaddons_add_plugin(kwin_sharedtextures INSTALL_NAMESPACE "kwin/plugins")
 target_sources(kwin_sharedtextures PRIVATE
     main.cpp
