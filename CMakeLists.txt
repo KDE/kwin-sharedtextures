@@ -4,11 +4,11 @@
 cmake_minimum_required(VERSION 3.16)
 project(kwin-texturesharing VERSION 0.1)
 
-set(QT_MIN_VERSION "5.15.2")
-set(KF5_MIN_VERSION "5.94")
+set(QT_MIN_VERSION "6.5.0")
+set(KF6_MIN_VERSION "6.4.0")
 set(KDE_COMPILERSETTINGS_LEVEL "5.82")
 
-find_package(ECM ${KF5_MIN_VERSION} REQUIRED NO_MODULE)
+find_package(ECM ${KF6_MIN_VERSION} REQUIRED NO_MODULE)
 
 include(FeatureSummary)
 include(GenerateExportHeader)
@@ -26,10 +26,6 @@ find_package(Qt${QT_MAJOR_VERSION} ${QT_MIN_VERSION} CONFIG REQUIRED COMPONENTS
     Widgets
     WaylandClient
 )
-
-if (QT_MAJOR_VERSION STREQUAL 5)
-    find_package(XCB REQUIRED)
-endif()
 
 find_package(QtWaylandScanner REQUIRED)
 set_package_properties(QtWaylandScanner PROPERTIES
@@ -49,16 +45,13 @@ set(CMAKE_C_STANDARD 99)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(KF${QT_MAJOR_VERSION} ${KF5_MIN_VERSION} REQUIRED COMPONENTS
+find_package(KF${QT_MAJOR_VERSION} ${KF6_MIN_VERSION} REQUIRED COMPONENTS
     CoreAddons
     Config
     WindowSystem
 )
 find_package(epoxy 1.3 REQUIRED)
 find_package(KWin REQUIRED)
-if (QT_MAJOR_VERSION STREQUAL 5)
-    find_package(KWinEffects REQUIRED)
-endif()
 find_package(MBitionWaylandProtocols REQUIRED)
 
 add_subdirectory(src)
